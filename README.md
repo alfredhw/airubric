@@ -48,3 +48,4 @@ Each scenario defines:
 - `keyQuestions`: specific question IDs that get the **key-question multiplier** (default 2×).
 
 Multipliers stack — a key question in a priority layer is effectively 3× base weight. Multipliers are tunable via sliders on the Evaluate tab; set Scenario to "None" for a flat, unweighted rubric.
+# airubric
