@@ -70,7 +70,7 @@ export default function ScenariosPanel({ activeScenarioId, onPickScenario, onGoE
             </div>
             <div style={{ marginTop: 20 }}>
               <div style={{ fontFamily: HF, fontSize: 16, color: C.dark, marginBottom: 12, fontWeight: 700 }}>Your Key Evaluation Questions</div>
-              <p style={{ color: C.gray, fontSize: 13, marginBottom: 14, lineHeight: 1.5 }}>These are the questions from the Evaluate tab that matter most for your role. Weighted 2× on the scoring rubric (3× if they sit in a priority layer).</p>
+              <p style={{ color: C.gray, fontSize: 13, marginBottom: 14, lineHeight: 1.5 }}>These are the questions from the Evaluate tab that matter most for your role. Weighted 2× on the scoring rubric{s.priorities.length < LAYERS.length ? " (3× if they sit in a priority layer)" : ""}.</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {s.keyQuestions.map((qId) => {
                   const q = findQuestion(qId);

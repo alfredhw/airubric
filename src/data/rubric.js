@@ -1,7 +1,11 @@
 // Static rubric data. Keep this file UI-free so it can be swapped out, versioned,
 // or imported by an alternate renderer (e.g. a static HTML export or a script).
 
-export const RUBRIC_VERSION = "2026-04";
+export const RUBRIC_VERSION = "2026-09";
+
+// The search-spectrum cards name specific products. Vendors change architecture
+// without notice, so the UI stamps these examples with the date they were reported.
+export const SEARCH_EXAMPLES_AS_OF = "March 2026";
 
 export const C = {
   accent: "#3b82f6", accentDark: "#1e40af", accentLight: "#dbeafe",
@@ -31,13 +35,27 @@ export const LAYERS = [
     desc: "Training data from the internet, article text and metadata, class materials, or the user's own documents.",
     pitfall: "You can find yourself using a tool that has fewer sources than you suspect or need. But even with good sources, the search architecture matters enormously: a tool that just converts your query to Boolean keywords may miss relevant papers that use different terminology, while semantic or agentic search can find conceptually related work.",
     questions: [
-      { id: "s1", text: "Does the tool disclose its source base?", options: ["Yes, in detail", "Partially", "No / unclear"], weights: [3, 1, 0], why: "Opacity about sources is itself a red flag. If a vendor won't tell you what's indexed, you can't assess coverage." },
-      { id: "s2", text: "Does the source base cover your discipline adequately?", options: ["Strong coverage", "Gaps exist", "Poor or unknown"], weights: [3, 1, 0], why: "A tool optimized for biomedical literature may be near-useless for humanities — and vice versa." },
-      { id: "s3", text: "Can you bring your own sources (documents, databases)?", options: ["Yes", "Limited", "No"], weights: [3, 1, 0], why: "BYO-source capability turns a generic tool into one that fits your actual workflow — and sidesteps coverage gaps." },
-      { id: "s4", text: "Does it include peer-reviewed and gray literature?", options: ["Both", "Peer-reviewed only", "Unclear mix"], weights: [3, 2, 0], why: "Gray literature (reports, preprints, dissertations) is essential in many fields. 'Unclear mix' is worse than 'peer-reviewed only' because you can't calibrate trust." },
-      { id: "s5", text: "How does the tool search its sources?", options: ["Semantic / hybrid / agentic search", "Boolean + reranking", "Pure Boolean or unclear"], weights: [3, 1, 0],
+      { id: "s1", text: "Does the tool disclose its source base?", options: ["Yes, in detail", "Partially", "No / unclear"], weights: [3, 1, 0],
+        why: "Opacity about sources is itself a red flag. If a vendor won't tell you what's indexed, you can't assess coverage.",
+        where: "The vendor's 'Coverage', 'Data sources', or 'About our data' page; the help center; the product FAQ.",
+        ask: "Exactly which databases, publishers, and date ranges are indexed? Is there a published coverage list, and how often is it updated?" },
+      { id: "s2", text: "Does the source base cover your discipline adequately?", options: ["Strong coverage", "Gaps exist", "Poor"], weights: [3, 1, 0],
+        why: "A tool optimized for biomedical literature may be near-useless for humanities — and vice versa.",
+        where: "Run five to ten searches where you already know the right answers, and compare against a subject database you trust.",
+        ask: "How many records do you hold in my discipline? Can you run a sample query in my field so I can compare it against a database I know?" },
+      { id: "s3", text: "Can you bring your own sources (documents, databases)?", options: ["Yes", "Limited", "No"], weights: [3, 1, 0],
+        why: "BYO-source capability turns a generic tool into one that fits your actual workflow — and sidesteps coverage gaps.",
+        where: "Look for 'Upload', 'Library', 'Connectors', or 'Integrations' inside the product, and check which pricing tier unlocks them.",
+        ask: "Can I upload my own PDFs, connect a library database, or point the tool at a Zotero library? What are the size and count limits?" },
+      { id: "s4", text: "Does it include peer-reviewed and gray literature?", options: ["Both", "Peer-reviewed only", "Unclear mix"], weights: [3, 2, 0],
+        why: "Gray literature (reports, preprints, dissertations) is essential in many fields. 'Unclear mix' is worse than 'peer-reviewed only' because you can't calibrate trust.",
+        where: "The source list; the result filters; whether preprint servers (arXiv, SSRN, OSF) and repositories show up in results.",
+        ask: "Do you include preprints, reports, theses, and other gray literature? Can I filter results by document type, and is peer-review status labeled?" },
+      { id: "s5", text: "How does the tool search its sources?", options: ["Semantic / hybrid / agentic search", "Boolean + reranking", "Pure Boolean"], weights: [3, 1, 0],
         hint: "Does it just convert your query to keywords, or does it understand meaning? Tools using semantic search or agentic retrieval find papers that use different terminology for the same concept.",
-        why: "The 'horseless carriage' problem. A great source base wrapped in LLM-to-Boolean search still misses papers that use different terminology for the same concept." },
+        why: "The 'horseless carriage' problem. A great source base wrapped in LLM-to-Boolean search still misses papers that use different terminology for the same concept.",
+        where: "The vendor's technical blog, release notes, or 'How it works' page. Then test a query phrased in synonyms the literature doesn't use.",
+        ask: "When I type a question, what happens next? Is it converted to keywords, run through embedding or semantic search, or handled by an iterative agent? If there is a reranking step, how many results does it consider?" },
     ],
   },
   {
@@ -46,10 +64,22 @@ export const LAYERS = [
     desc: 'Can include a mix of "fast" and "thinking" models—not always of the user\'s choosing.',
     pitfall: 'A "Mini" model may be fast and cheap, but might also be a poor reader and summarizer. Take a tool\'s article summary as an indication of interest, rather than a close reading.',
     questions: [
-      { id: "m1", text: "Does the tool disclose which model(s) it uses?", options: ["Yes, specific models named", "Vague (e.g. 'proprietary AI')", "No"], weights: [3, 1, 0], why: "Named models let you check capability, training cutoff, and known limitations. 'Proprietary AI' is a black box." },
-      { id: "m2", text: "Can you choose or switch between models?", options: ["Yes", "Limited options", "No choice"], weights: [3, 1, 0], why: "Task-matching — a cheap fast model for triage, a reasoning model for synthesis — makes tools dramatically more useful." },
-      { id: "m3", text: "How does the model handle long or complex documents?", options: ["Well (large context, reasoning)", "Adequately", "Poorly or untested"], weights: [3, 1, 0], why: "Most research documents are long. A model that degrades at 20k tokens is unusable for full-paper analysis." },
-      { id: "m4", text: "Does it use reasoning/thinking models for complex tasks?", options: ["Yes", "Sometimes", "No / fast models only"], weights: [3, 1, 0], why: "Synthesis across multiple sources is a reasoning task. Fast models summarize plausibly but miss cross-document patterns." },
+      { id: "m1", text: "Does the tool disclose which model(s) it uses?", options: ["Yes, specific models named", "Vague (e.g. 'proprietary AI')", "No"], weights: [3, 1, 0],
+        why: "Named models let you check capability, training cutoff, and known limitations. 'Proprietary AI' is a black box.",
+        where: "Terms of service, privacy policy, or a 'Technology' page; sometimes the settings menu; release notes often name a model when it changes.",
+        ask: "Which model or models power each feature, and who hosts them? How will we be notified when a model changes?" },
+      { id: "m2", text: "Can you choose or switch between models?", options: ["Yes", "Limited options", "No choice"], weights: [3, 1, 0],
+        why: "Task-matching — a cheap fast model for triage, a reasoning model for synthesis — makes tools dramatically more useful.",
+        where: "A model picker in the chat interface or settings; the pricing page, since model choice is often tier-gated.",
+        ask: "Can users pick or switch models per task? Is that available on the tier we would license?" },
+      { id: "m3", text: "How does the model handle long or complex documents?", options: ["Well (large context, reasoning)", "Adequately", "Poorly"], weights: [3, 1, 0],
+        why: "Most research documents are long. A model that degrades at 20k tokens is unusable for full-paper analysis.",
+        where: "Upload a 40-plus page paper you know well and ask about something on the last page.",
+        ask: "What is the maximum document length you handle in full? Do you chunk or truncate long PDFs, and how does that affect answers?" },
+      { id: "m4", text: "Does it use reasoning/thinking models for complex tasks?", options: ["Yes", "Sometimes", "No / fast models only"], weights: [3, 1, 0],
+        why: "Synthesis across multiple sources is a reasoning task. Fast models summarize plausibly but miss cross-document patterns.",
+        where: "Response time is a tell (seconds versus minutes). Look for a 'Deep', 'Pro', or 'Thinking' mode toggle.",
+        ask: "Which tasks use reasoning models and which use fast models? Can users see or control that choice?" },
     ],
   },
   {
@@ -58,10 +88,22 @@ export const LAYERS = [
     desc: "The wrapper is the interface that provides the look, feel, and features that make the tool unique.",
     pitfall: "Every tool has bells and whistles that change all the time. Some are fantastic, but others may be objectively terrible or directly contrary to the educational mission.",
     questions: [
-      { id: "w1", text: "Does the interface support your research workflow?", options: ["Integrates well", "Requires adaptation", "Disruptive"], weights: [3, 1, 0], why: "A tool you stop using after a week isn't a tool. Workflow fit beats feature count." },
-      { id: "w2", text: "Can you export results in useful formats (BibTeX, CSV, etc.)?", options: ["Yes, multiple formats", "Limited export", "No export"], weights: [3, 1, 0], why: "No export = vendor lock-in. Your citations should live in your reference manager, not in someone else's SaaS." },
-      { id: "w3", text: "Does the tool provide citations or source links for claims?", options: ["Always with links", "Sometimes", "Rarely or never"], weights: [3, 1, 0], why: "Unsourced claims can't be verified and may be hallucinated. Citations are the minimum bar for research use." },
-      { id: "w4", text: "Are the 'bells and whistles' genuinely useful or just noise?", options: ["Mostly useful", "Mixed", "Mostly distracting"], weights: [3, 1, 0], why: "Features designed to impress buyers often conflict with what users and students actually need." },
+      { id: "w1", text: "Does the interface support your research workflow?", options: ["Integrates well", "Requires adaptation", "Disruptive"], weights: [3, 1, 0],
+        why: "A tool you stop using after a week isn't a tool. Workflow fit beats feature count.",
+        where: "The 'Integrations' page. Then run one real task end to end rather than watching a demo.",
+        ask: "Does it integrate with Zotero or EndNote, Word or Google Docs, and our learning management system? Which of those are native and which are workarounds?" },
+      { id: "w2", text: "Can you export results in useful formats (BibTeX, CSV, etc.)?", options: ["Yes, multiple formats", "Limited export", "No export"], weights: [3, 1, 0],
+        why: "No export = vendor lock-in. Your citations should live in your reference manager, not in someone else's SaaS.",
+        where: "An export or download button on results and saved lists. Open the file it produces and check what the records actually contain.",
+        ask: "Which export formats do you support (BibTeX, RIS, CSV)? Can I export an entire library at once, or only item by item?" },
+      { id: "w3", text: "Does the tool provide citations or source links for claims?", options: ["Always with links", "Sometimes", "Rarely or never"], weights: [3, 1, 0],
+        why: "Unsourced claims can't be verified and may be hallucinated. Citations are the minimum bar for research use.",
+        where: "Click every citation in a sample answer. Confirm the paper exists and says what the tool claims it says.",
+        ask: "Is every generated claim linked to a specific passage in a source? What prevents fabricated references, and how do you measure that?" },
+      { id: "w4", text: "Are the 'bells and whistles' genuinely useful or just noise?", options: ["Mostly useful", "Mixed", "Mostly distracting"], weights: [3, 1, 0],
+        why: "Features designed to impress buyers often conflict with what users and students actually need.",
+        where: "The product roadmap or changelog. Notice which features get the marketing spotlight versus which ones a working researcher would touch daily.",
+        ask: "Which features see the most use? Which are scheduled for deprecation? Can institutions turn features off?" },
     ],
   },
 ];
@@ -76,6 +118,46 @@ export const CONSIDERATIONS = [
   { id: "sources", label: "Sufficient Sources", icon: "🔍", question: "Does this tool have—or can it get—the sources I, or my students, need?" },
   { id: "learning", label: "Learning Outcomes", icon: "🎓", question: "If I'm using this in class, does it conflict with what I want the students to learn?" },
   { id: "workflow", label: "Research Workflow", icon: "⚙️", question: "Does this tool create a useful output? Are my expectations in line with capabilities?" },
+];
+
+// Unscored due-diligence checklist. These matter for procurement but sit outside
+// the three-layer framework, so they never affect the score. Each item can be
+// marked "Looks fine", "Concern", or "Need to ask" (which feeds the vendor list).
+export const DUE_DILIGENCE = [
+  { id: "privacy", label: "Data privacy & retention", icon: "🔒",
+    question: "Are queries and uploaded documents retained, and are they used to train models? Can data be deleted on request?",
+    where: "Privacy policy and any data-processing addendum. Ask for the DPA in writing.",
+    ask: "What user data do you retain, for how long, and is any of it used for model training? Will you sign a data-processing agreement?" },
+  { id: "student", label: "Student data", icon: "🎓",
+    question: "If students use this in a course, what personal data is collected, where is it stored, and who can see it?",
+    where: "Privacy policy; your institution's FERPA or equivalent guidance; the vendor's education-specific terms if any.",
+    ask: "What student data is collected and stored, in which jurisdiction, and how do you support institutional obligations such as FERPA?" },
+  { id: "accessibility", label: "Accessibility", icon: "♿",
+    question: "Is there a current accessibility conformance report (VPAT/ACR)? Does it work with a screen reader and keyboard alone?",
+    where: "The vendor's accessibility page. Then try the product using only the Tab key.",
+    ask: "Can you provide a current VPAT or ACR? Which known accessibility gaps are on the roadmap?" },
+  { id: "cost", label: "Cost & free tier", icon: "💵",
+    question: "What does the free tier actually include? Is pricing per seat or per site, and what are the escalators?",
+    where: "The pricing page, read closely for tier limits. Ask for the institutional rate card.",
+    ask: "What are the per-seat and site-license prices, what does the free tier include, and what are the annual price escalators?" },
+  { id: "access", label: "Authentication & access", icon: "🔑",
+    question: "Does it support institutional single sign-on, IP or proxy authentication, and off-campus use?",
+    where: "The login screen and any 'For institutions' page. Ask your systems librarian which methods your campus supports.",
+    ask: "Which authentication methods do you support (SAML/SSO, IP, proxy)? Does off-campus access work without individual accounts?" },
+  { id: "terms", label: "Terms of use", icon: "📜",
+    question: "Do the terms permit educational and research use, and do they restrict how outputs may be used or shared?",
+    where: "Terms of service, especially sections on acceptable use, output ownership, and licensing.",
+    ask: "Do your terms allow educational and research use, and who owns the outputs? Are there restrictions on publishing or sharing them?" },
+  { id: "viability", label: "Vendor viability", icon: "📈",
+    question: "How long has the product existed, who funds it, and what happens to your data and workflows if it shuts down?",
+    where: "The 'About' page, press coverage, funding announcements. Look for a data-export or shutdown clause in the terms.",
+    ask: "How is the company funded, and what is your policy for data export and notice if the product is discontinued?" },
+];
+
+export const CHECKLIST_STATUSES = [
+  { id: "ok", label: "Looks fine", tone: "green" },
+  { id: "concern", label: "Concern", tone: "warning" },
+  { id: "ask", label: "Need to ask", tone: "gray" },
 ];
 
 // Default preset multipliers — apply to effective weight of each question.

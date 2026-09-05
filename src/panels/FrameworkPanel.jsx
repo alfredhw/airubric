@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { C, HF, LAYERS, SEARCH_SPECTRUM, VENDOR_TYPES } from "../data/rubric.js";
+import { C, HF, LAYERS, SEARCH_SPECTRUM, SEARCH_EXAMPLES_AS_OF, VENDOR_TYPES } from "../data/rubric.js";
 import { Card, SectionTitle, SectionDesc } from "../components/primitives.jsx";
 
 export default function FrameworkPanel() {
@@ -12,18 +12,21 @@ export default function FrameworkPanel() {
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {LAYERS.map((layer) => {
           const open = expandedLayer === layer.id;
+          const panelId = `layer-${layer.id}-detail`;
           return (
             <Card key={layer.id} highlight={open}>
-              <div onClick={() => setExpandedLayer(open ? null : layer.id)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+              <button type="button" onClick={() => setExpandedLayer(open ? null : layer.id)}
+                aria-expanded={open} aria-controls={panelId}
+                style={{ width: "100%", padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, textAlign: "left", font: "inherit", color: "inherit" }}>
                 <span style={{ fontSize: 28 }}>{layer.icon}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: HF, fontSize: 17, color: C.dark, fontWeight: 700 }}>{layer.label}</div>
-                  <div style={{ fontSize: 13, color: C.gray }}>{layer.short}</div>
-                </div>
-                <span style={{ fontSize: 16, color: C.gray, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none" }}>▼</span>
-              </div>
+                <span style={{ flex: 1 }}>
+                  <span style={{ display: "block", fontFamily: HF, fontSize: 17, color: C.dark, fontWeight: 700 }}>{layer.label}</span>
+                  <span style={{ display: "block", fontSize: 13, color: C.gray }}>{layer.short}</span>
+                </span>
+                <span aria-hidden="true" style={{ fontSize: 16, color: C.gray, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none" }}>▼</span>
+              </button>
               {open && (
-                <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #e5e7eb" }}>
+                <div id={panelId} style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #e5e7eb" }}>
                   <p style={{ fontSize: 14, color: C.dark, lineHeight: 1.6, marginBottom: 12 }}>{layer.desc}</p>
                   <div style={{ background: C.goldLight, border: `1px solid ${C.goldDark}`, borderRadius: 6, padding: 12, fontSize: 13, color: C.brown, lineHeight: 1.5 }}>
                     <strong>⚠️ Pitfall:</strong> {layer.pitfall}
@@ -38,7 +41,7 @@ export default function FrameworkPanel() {
       <div style={{ marginTop: 32 }} />
       <SectionTitle>How Does the Tool Search?</SectionTitle>
       <SectionDesc>Not all "AI search" is created equal. Some tools just convert your question into Boolean keywords — the "horseless carriage" of AI search. Others use fundamentally different retrieval methods.</SectionDesc>
-      <button type="button" onClick={() => setShowSpectrum(!showSpectrum)} style={{
+      <button type="button" onClick={() => setShowSpectrum(!showSpectrum)} aria-expanded={showSpectrum} style={{
         padding: "10px 18px", borderRadius: 8, border: `1.5px solid ${C.accent}`,
         background: showSpectrum ? C.accentLight : C.white, color: C.accent,
         fontFamily: HF, fontSize: 14, fontWeight: 700, cursor: "pointer", marginBottom: 16,
@@ -58,7 +61,10 @@ export default function FrameworkPanel() {
               </div>
             ))}
           </div>
-          <div style={{ marginTop: 12, fontSize: 12, color: C.brownMed, lineHeight: 1.5, fontStyle: "italic" }}>
+          <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 6, background: C.goldLight, border: `1px solid ${C.goldDark}`, fontSize: 12, color: C.brown, lineHeight: 1.5 }}>
+            <strong>Examples as reported {SEARCH_EXAMPLES_AS_OF}.</strong> Vendors change search architecture without announcing it, so treat a product's placement here as a starting point and verify it yourself before relying on it. The Evaluate tab's "where to look" notes tell you how.
+          </div>
+          <div style={{ marginTop: 8, fontSize: 12, color: C.brownMed, lineHeight: 1.5, fontStyle: "italic" }}>
             Based on Aaron Tay, <a href="https://aarontay.substack.com/p/the-horseless-carriage-of-ai-search" target="_blank" rel="noopener noreferrer" style={{ color: C.accent, textDecoration: "underline" }}>"The Horseless Carriage of AI Search"</a> (March 2026).
           </div>
         </div>
