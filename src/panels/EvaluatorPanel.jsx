@@ -82,7 +82,7 @@ export default function EvaluatorPanel({
                 {"  ·  "}
                 Key questions <strong>×{fmt(weighting.multipliers.keyQuestion)}</strong>
               </span>
-              <button onClick={() => setShowMultControls(!showMultControls)} style={{
+              <button type="button" onClick={() => setShowMultControls(!showMultControls)} style={{
                 padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 12, cursor: "pointer",
               }}>{showMultControls ? "Hide" : "Tune"} multipliers</button>
             </div>
@@ -98,7 +98,7 @@ export default function EvaluatorPanel({
                   value={weighting.multipliers.keyQuestion}
                   onChange={(v) => setMultipliers({ ...(multipliers || DEFAULT_MULTIPLIERS), keyQuestion: v })}
                 />
-                <button onClick={() => setMultipliers(null)} style={{ alignSelf: "flex-end", padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 12, cursor: "pointer" }}>Reset to defaults</button>
+                <button type="button" onClick={() => setMultipliers(null)} style={{ alignSelf: "flex-end", padding: "4px 10px", borderRadius: 6, border: `1px solid ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 12, cursor: "pointer" }}>Reset to defaults</button>
               </div>
             )}
           </div>
@@ -111,7 +111,7 @@ export default function EvaluatorPanel({
           const s = layerScore(layer.id, answers, weighting);
           const active = activeLayer === layer.id;
           return (
-            <button key={layer.id} onClick={() => setActiveLayer(layer.id)} style={{
+            <button type="button" key={layer.id} onClick={() => setActiveLayer(layer.id)} style={{
               display: "flex", alignItems: "center", gap: 6, padding: "8px 14px",
               border: `1.5px solid ${active ? C.accent : C.grayMed}`, borderRadius: 8,
               background: active ? C.accentLight : C.white, color: active ? C.accentDark : C.dark,
@@ -160,7 +160,7 @@ export default function EvaluatorPanel({
                   )}
                 </div>
                 {q.why && (
-                  <button onClick={() => setShowWhy({ ...showWhy, [q.id]: !whyOpen })} title="Why does this question matter?" style={{
+                  <button type="button" onClick={() => setShowWhy({ ...showWhy, [q.id]: !whyOpen })} title="Why does this question matter?" style={{
                     flexShrink: 0, width: 22, height: 22, borderRadius: "50%", border: `1px solid ${C.grayMed}`, background: whyOpen ? C.accentLight : C.white, color: C.gray, fontSize: 12, cursor: "pointer", lineHeight: 1,
                   }}>?</button>
                 )}
@@ -191,7 +191,7 @@ export default function EvaluatorPanel({
                     = {fmt(effectiveScore(q, currentLayer.id, answers[q.id], weighting))}/{fmt(maxPts)} pts
                   </span>
                 )}
-                <button onClick={() => setShowNotesFor({ ...showNotesFor, [q.id]: !notesOpen })} style={{
+                <button type="button" onClick={() => setShowNotesFor({ ...showNotesFor, [q.id]: !notesOpen })} style={{
                   marginLeft: "auto", padding: "4px 10px", borderRadius: 6, border: `1px dashed ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 12, cursor: "pointer",
                 }}>{notes[q.id] ? "✎ edit note" : notesOpen ? "hide note" : "+ add note"}</button>
               </div>
@@ -233,12 +233,12 @@ export default function EvaluatorPanel({
           )}
 
           <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={doExportMD} disabled={answeredCount === 0} style={btnPrimary}>⬇ Download Markdown</button>
-            <button onClick={doExportJSON} disabled={answeredCount === 0} style={btnSecondary}>⬇ Download JSON</button>
-            <button onClick={doCopyMD} disabled={answeredCount === 0} style={btnSecondary}>⧉ Copy Markdown</button>
-            <button onClick={() => window.print()} style={btnSecondary}>🖨 Print</button>
+            <button type="button" onClick={doExportMD} disabled={answeredCount === 0} style={btnPrimary}>⬇ Download Markdown</button>
+            <button type="button" onClick={doExportJSON} disabled={answeredCount === 0} style={btnSecondary}>⬇ Download JSON</button>
+            <button type="button" onClick={doCopyMD} disabled={answeredCount === 0} style={btnSecondary}>⧉ Copy Markdown</button>
+            <button type="button" onClick={() => window.print()} style={btnSecondary}>🖨 Print</button>
             {answeredCount > 0 && (
-              <button onClick={resetEverything} style={{ ...btnSecondary, marginLeft: "auto", color: C.danger, borderColor: C.danger }}>Reset</button>
+              <button type="button" onClick={resetEverything} style={{ ...btnSecondary, marginLeft: "auto", color: C.danger, borderColor: C.danger }}>Reset</button>
             )}
           </div>
         </Card>

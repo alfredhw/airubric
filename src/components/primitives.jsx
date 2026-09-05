@@ -22,7 +22,7 @@ export function ScoreBar({ score, max, label }) {
 
 export function NavTab({ label, active, onClick, icon }) {
   return (
-    <button onClick={onClick} style={{
+    <button type="button" onClick={onClick} style={{
       display: "flex", alignItems: "center", gap: 6, padding: "10px 14px", border: "none",
       borderBottom: active ? `3px solid ${C.accent}` : "3px solid transparent",
       background: active ? "rgba(59,130,246,0.12)" : "transparent",
@@ -48,7 +48,7 @@ export function Card({ children, style, highlight }) {
 
 export function Pill({ selected, color, bg, children, onClick, title }) {
   return (
-    <button onClick={onClick} title={title} style={{
+    <button type="button" onClick={onClick} title={title} style={{
       padding: "6px 14px", borderRadius: 20,
       border: `2px solid ${selected ? color : C.grayMed}`, background: selected ? bg : C.white,
       color: selected ? color : C.dark, fontSize: 13, cursor: "pointer",

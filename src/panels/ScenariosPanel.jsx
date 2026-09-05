@@ -10,7 +10,7 @@ export default function ScenariosPanel({ activeScenarioId, onPickScenario, onGoE
         {SCENARIOS.map((s) => {
           const active = activeScenarioId === s.id;
           return (
-            <button key={s.id} onClick={() => onPickScenario(active ? null : s.id)} style={{
+            <button type="button" key={s.id} onClick={() => onPickScenario(active ? null : s.id)} style={{
               padding: "16px 12px", borderRadius: 8, cursor: "pointer",
               border: `2px solid ${active ? C.accent : "#e5e7eb"}`,
               background: active ? C.accentLight : C.white, textAlign: "center", transition: "all 0.15s",

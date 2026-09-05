@@ -38,7 +38,7 @@ export default function FrameworkPanel() {
       <div style={{ marginTop: 32 }} />
       <SectionTitle>How Does the Tool Search?</SectionTitle>
       <SectionDesc>Not all "AI search" is created equal. Some tools just convert your question into Boolean keywords — the "horseless carriage" of AI search. Others use fundamentally different retrieval methods.</SectionDesc>
-      <button onClick={() => setShowSpectrum(!showSpectrum)} style={{
+      <button type="button" onClick={() => setShowSpectrum(!showSpectrum)} style={{
         padding: "10px 18px", borderRadius: 8, border: `1.5px solid ${C.accent}`,
         background: showSpectrum ? C.accentLight : C.white, color: C.accent,
         fontFamily: HF, fontSize: 14, fontWeight: 700, cursor: "pointer", marginBottom: 16,

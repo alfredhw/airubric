@@ -55,7 +55,7 @@ export default function ComparePanel({ scenarioId, multipliers }) {
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
         {tools.map((t, i) => (
           <div key={i} style={{ position: "relative" }}>
-            <button onClick={() => setActiveToolIdx(i)} style={{
+            <button type="button" onClick={() => setActiveToolIdx(i)} style={{
               padding: "8px 16px", border: `1.5px solid ${activeToolIdx === i ? C.accent : C.grayMed}`, borderRadius: 8,
               background: activeToolIdx === i ? C.accentLight : C.white, color: activeToolIdx === i ? C.accentDark : C.dark,
               fontFamily: HF, fontSize: 13, fontWeight: activeToolIdx === i ? 700 : 400, cursor: "pointer",
@@ -64,12 +64,12 @@ export default function ComparePanel({ scenarioId, multipliers }) {
               {t.name || `Tool ${i + 1}`}
             </button>
             {tools.length > 2 && (
-              <button onClick={() => removeTool(i)} style={{ position: "absolute", top: -6, right: -6, width: 18, height: 18, borderRadius: "50%", border: `1px solid ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 11, cursor: "pointer" }}>×</button>
+              <button type="button" onClick={() => removeTool(i)} style={{ position: "absolute", top: -6, right: -6, width: 18, height: 18, borderRadius: "50%", border: `1px solid ${C.grayMed}`, background: C.white, color: C.gray, fontSize: 11, cursor: "pointer" }}>×</button>
             )}
           </div>
         ))}
         {tools.length < 5 && (
-          <button onClick={addTool} style={{ padding: "8px 14px", border: `1px dashed ${C.grayMed}`, borderRadius: 8, background: "transparent", color: C.gray, fontSize: 13, cursor: "pointer" }}>+ Add tool</button>
+          <button type="button" onClick={addTool} style={{ padding: "8px 14px", border: `1px dashed ${C.grayMed}`, borderRadius: 8, background: "transparent", color: C.gray, fontSize: 13, cursor: "pointer" }}>+ Add tool</button>
         )}
       </div>
 
@@ -96,7 +96,7 @@ export default function ComparePanel({ scenarioId, multipliers }) {
                     {q.options.map((opt, oi) => {
                       const selected = tools[activeToolIdx].scores[q.id] === oi;
                       return (
-                        <button key={oi} onClick={() => setToolScore(activeToolIdx, q.id, oi)} style={{
+                        <button type="button" key={oi} onClick={() => setToolScore(activeToolIdx, q.id, oi)} style={{
                           padding: "4px 12px", borderRadius: 16,
                           border: `1.5px solid ${selected ? C.accent : C.grayMed}`,
                           background: selected ? C.accentLight : C.white,
