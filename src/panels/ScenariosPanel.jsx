@@ -1,11 +1,11 @@
 import { C, HF, LAYERS, SCENARIOS, findQuestion } from "../data/rubric.js";
 import { Card, SectionTitle, SectionDesc } from "../components/primitives.jsx";
 
-export default function ScenariosPanel({ activeScenarioId, onPickScenario }) {
+export default function ScenariosPanel({ activeScenarioId, onPickScenario, onGoEvaluate }) {
   return (
     <div>
       <SectionTitle>Who Are You?</SectionTitle>
-      <SectionDesc>Select your role to get tailored guidance on what to prioritize, what to watch for, and which evaluation questions matter most. Picking a role here also applies its weight preset on the Evaluate tab.</SectionDesc>
+      <SectionDesc>Select your role to get tailored guidance on what to prioritize, what to watch for, and which evaluation questions matter most. Picking a role also sets its weight preset for the Evaluate tab, ready when you are.</SectionDesc>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 24 }}>
         {SCENARIOS.map((s) => {
           const active = activeScenarioId === s.id;
@@ -87,6 +87,18 @@ export default function ScenariosPanel({ activeScenarioId, onPickScenario }) {
                   );
                 })}
               </div>
+            </div>
+            <div style={{ marginTop: 24, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+              <button type="button" onClick={onGoEvaluate} style={{
+                padding: "10px 18px", borderRadius: 8, border: "none",
+                background: C.accent, color: C.white,
+                fontFamily: HF, fontSize: 14, fontWeight: 700, cursor: "pointer",
+              }}>
+                Score a tool with these weights →
+              </button>
+              <span style={{ fontSize: 12, color: C.gray, lineHeight: 1.5 }}>
+                The {s.label} weight preset is already applied on the Evaluate tab.
+              </span>
             </div>
           </div>
         );

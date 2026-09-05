@@ -52,10 +52,8 @@ export default function App() {
         {tab === "scenarios" && (
           <ScenariosPanel
             activeScenarioId={scenarioId}
-            onPickScenario={(id) => {
-              setScenarioId(id);
-              if (id) setTab("evaluate");
-            }}
+            onPickScenario={setScenarioId}
+            onGoEvaluate={() => setTab("evaluate")}
           />
         )}
         {tab === "evaluate" && (
