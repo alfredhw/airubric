@@ -4,3 +4,6 @@ dist
 .vite
 *.log
 _reference/
+
+# Obsidian vault metadata
+.obsidian/
