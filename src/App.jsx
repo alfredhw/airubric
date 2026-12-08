@@ -153,8 +153,7 @@ function SharedBanner({ shared, onKeep, onBack, onDismiss }) {
   return (
     <div role="status" className="no-print" style={{ marginBottom: 20, padding: "12px 14px", borderRadius: 8, background: C.accentLight, border: `1px solid ${C.accent}`, fontSize: 13, color: C.accentDark, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
       <span style={{ flex: "1 1 320px", lineHeight: 1.5 }}>
-        <strong>🔗 You're viewing a shared evaluation{shared.toolName ? ` of ${shared.toolName}` : ""}.</strong>{" "}
-        Changes here aren't saved, and your own evaluation in this browser is untouched.
+        <strong>🔗 You're viewing a shared evaluation.</strong>
       </span>
       <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" onClick={onKeep} style={{ ...btn, background: C.accent, color: C.white, fontWeight: 700 }}>Keep as my evaluation</button>
