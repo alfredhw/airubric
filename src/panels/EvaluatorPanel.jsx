@@ -10,6 +10,7 @@ import {
   buildExportPayload, downloadJSON, buildMarkdown, downloadMarkdown,
   buildVendorQuestionsMarkdown, sanitizeFilename,
 } from "../exporters.js";
+import { buildShareUrl } from "../share.js";
 
 export default function EvaluatorPanel({
   answers, setAnswers,
@@ -18,6 +19,7 @@ export default function EvaluatorPanel({
   scenarioId, setScenarioId,
   multipliers, setMultipliers,
   checklist, setChecklist,
+  onImported,
 }) {
   const [activeLayer, setActiveLayer] = useState("source");
   const [showWhy, setShowWhy] = useState({});
@@ -25,6 +27,7 @@ export default function EvaluatorPanel({
   const [showMultControls, setShowMultControls] = useState(false);
   const [showChecklistNotes, setShowChecklistNotes] = useState({});
   const [flash, setFlash] = useState(null);
+  const [shareUrl, setShareUrl] = useState(null);
   const fileInputRef = useRef(null);
 
   const weighting = resolveWeighting(scenarioId, multipliers);
@@ -59,6 +62,11 @@ export default function EvaluatorPanel({
   };
   const doCopyMD = () => copyText(buildMarkdown(exportArgs), "Markdown");
   const doCopyVendor = () => copyText(buildVendorQuestionsMarkdown(exportArgs), "Vendor questions");
+  const doShare = async () => {
+    const url = await buildShareUrl({ toolName, answers, notes, scenarioId, multipliers, checklist });
+    setShareUrl(url);
+    copyText(url, "Share link");
+  };
 
   const doImport = async (file) => {
     if (!file) return;
@@ -69,6 +77,7 @@ export default function EvaluatorPanel({
     const s = result.state;
     setAnswers(s.answers); setNotes(s.notes); setToolName(s.toolName);
     setScenarioId(s.scenarioId); setMultipliers(s.multipliers); setChecklist(s.checklist);
+    onImported?.();
     say(`Imported ${s.toolName || file.name}.`);
   };
 
@@ -332,6 +341,7 @@ export default function EvaluatorPanel({
 
           <div className="no-print" style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <button type="button" onClick={doExportMD} disabled={!canExport} style={btnPrimary}>⬇ Download Markdown</button>
+            <button type="button" onClick={doShare} disabled={!canExport} style={btnSecondary} title="Copy a link that opens this evaluation">🔗 Share link</button>
             <button type="button" onClick={doExportJSON} disabled={!canExport} style={btnSecondary}>⬇ Download JSON</button>
             <button type="button" onClick={doCopyMD} disabled={!canExport} style={btnSecondary}>⧉ Copy Markdown</button>
             <button type="button" onClick={() => fileInputRef.current?.click()} style={btnSecondary} title="Load a JSON file exported from this rubric">⬆ Import JSON</button>
@@ -342,6 +352,20 @@ export default function EvaluatorPanel({
             )}
           </div>
           {flash && <div role="status" style={{ marginTop: 10, fontSize: 12, color: C.green }}>{flash}</div>}
+          {shareUrl && (
+            <div className="no-print" style={{ marginTop: 12, padding: 12, borderRadius: 6, background: C.grayLight }}>
+              <label htmlFor="share-url" style={{ fontSize: 12, color: C.gray, fontWeight: 700, display: "block", marginBottom: 4 }}>Share link</label>
+              <div style={{ display: "flex", gap: 8 }}>
+                <input id="share-url" type="text" readOnly value={shareUrl} onFocus={(e) => e.target.select()}
+                  style={{ flex: 1, minWidth: 0, padding: "6px 10px", border: `1px solid ${C.grayMed}`, borderRadius: 6, fontSize: 12, fontFamily: "monospace", background: C.white }} />
+                <button type="button" onClick={() => setShareUrl(null)} style={{ ...btnSecondary, padding: "6px 12px" }}>Close</button>
+              </div>
+              <div style={{ fontSize: 11, color: C.gray, marginTop: 6, lineHeight: 1.5 }}>
+                The evaluation, including your notes, is packed into the link itself. Nothing is stored on a server, so anyone with the link can see it. The link is a snapshot: later changes need a new link.
+                {shareUrl.length > 2000 && <> <strong style={{ color: C.warning }}>This link is long ({shareUrl.length.toLocaleString()} characters) because of your notes; some email clients may cut it off. Download Markdown or JSON is safer for long notes.</strong></>}
+              </div>
+            </div>
+          )}
         </Card>
       </div>
 

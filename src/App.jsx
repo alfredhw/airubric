@@ -7,11 +7,14 @@ import EvaluatorPanel from "./panels/EvaluatorPanel.jsx";
 import ComparePanel from "./panels/ComparePanel.jsx";
 import BigPicturePanel from "./panels/BigPicturePanel.jsx";
 import { loadEvaluation, saveEvaluation } from "./storage.js";
+import { readShareToken, decodeShareToken, clearShareHash } from "./share.js";
+import { parseImport } from "./scoring.js";
 
 const EMPTY_COMPARE = { tools: [{ name: "", scores: {} }, { name: "", scores: {} }], activeToolIdx: 0, scenarioId: null };
 
 export default function App() {
-  const [tab, setTab] = useState("framework");
+  // Open straight onto Evaluate when arriving from a share link.
+  const [tab, setTab] = useState(() => (readShareToken() ? "evaluate" : "framework"));
 
   // All user-entered state lives in App so it survives tab switches and auto-saves.
   // Panels are conditionally rendered (unmounted when hidden), so anything kept
@@ -29,10 +32,50 @@ export default function App() {
     return { ...EMPTY_COMPARE, ...c };
   });
 
-  // Auto-save on any change.
+  // Shared-link viewing. While `shared` is set, the evaluation on screen came from
+  // a link and is NOT saved, so opening a colleague's link never overwrites the
+  // visitor's own work. They can keep it (start saving) or go back to their own.
+  const [shared, setShared] = useState(null); // { toolName } | { error } | null
+
+  const applyEvaluation = (s) => {
+    setAnswers(s.answers || {}); setNotes(s.notes || {}); setToolName(s.toolName || "");
+    setScenarioId(s.scenarioId || null); setMultipliers(s.multipliers || null); setChecklist(s.checklist || {});
+  };
+
   useEffect(() => {
+    const openFromHash = async () => {
+      const token = readShareToken();
+      if (!token) return;
+      let result;
+      try { result = parseImport(await decodeShareToken(token)); }
+      catch { result = { ok: false }; }
+      if (!result.ok) { setShared({ error: true }); clearShareHash(); return; }
+      applyEvaluation(result.state);
+      setShared({ toolName: result.state.toolName });
+      setTab("evaluate");
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
+  const keepShared = () => {
+    const mine = loadEvaluation() || {};
+    const hasOwn = Object.keys(mine.answers || {}).length > 0;
+    if (hasOwn && !confirm(`Replace your saved evaluation${mine.toolName ? ` of ${mine.toolName}` : ""} with this shared one?`)) return;
+    setShared(null); clearShareHash();
+  };
+  const backToMine = () => { applyEvaluation(loadEvaluation() || {}); setShared(null); clearShareHash(); };
+
+  // Auto-save on any change. While viewing a shared link, only Compare is saved;
+  // the visitor's own stored evaluation is left exactly as it was.
+  useEffect(() => {
+    if (shared?.toolName !== undefined) {
+      saveEvaluation({ ...(loadEvaluation() || {}), compare });
+      return;
+    }
     saveEvaluation({ answers, notes, toolName, scenarioId, multipliers, checklist, compare });
-  }, [answers, notes, toolName, scenarioId, multipliers, checklist, compare]);
+  }, [answers, notes, toolName, scenarioId, multipliers, checklist, compare, shared]);
 
   return (
     <div style={{ minHeight: "100vh", background: "#f8f8f6", fontFamily: "Arial, sans-serif", color: C.dark }}>
@@ -58,6 +101,7 @@ export default function App() {
       </div>
 
       <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
+        {shared && <SharedBanner shared={shared} onKeep={keepShared} onBack={backToMine} onDismiss={() => setShared(null)} />}
         {tab === "framework" && <FrameworkPanel />}
         {tab === "scenarios" && (
           <ScenariosPanel
@@ -74,6 +118,7 @@ export default function App() {
             scenarioId={scenarioId} setScenarioId={setScenarioId}
             multipliers={multipliers} setMultipliers={setMultipliers}
             checklist={checklist} setChecklist={setChecklist}
+            onImported={() => { setShared(null); clearShareHash(); }}
           />
         )}
         {tab === "compare" && (
@@ -91,6 +136,30 @@ export default function App() {
           Search architecture analysis informed by Aaron Tay, <a href="https://aarontay.substack.com/p/the-horseless-carriage-of-ai-search" target="_blank" rel="noopener noreferrer" style={{ color: C.accent, textDecoration: "underline" }}>"The Horseless Carriage of AI Search"</a> (2026)
         </div>
       </div>
+    </div>
+  );
+}
+
+function SharedBanner({ shared, onKeep, onBack, onDismiss }) {
+  const btn = { padding: "6px 12px", borderRadius: 6, fontSize: 13, cursor: "pointer", border: `1px solid ${C.accent}` };
+  if (shared.error) {
+    return (
+      <div role="alert" className="no-print" style={{ marginBottom: 20, padding: "12px 14px", borderRadius: 8, background: C.dangerLight, border: `1px solid ${C.danger}`, color: C.danger, fontSize: 13, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ flex: 1 }}>That share link couldn't be read. It may have been cut off when it was copied or pasted. Your own evaluation is unchanged.</span>
+        <button type="button" onClick={onDismiss} style={{ ...btn, background: C.white, color: C.danger, borderColor: C.danger }}>Dismiss</button>
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="no-print" style={{ marginBottom: 20, padding: "12px 14px", borderRadius: 8, background: C.accentLight, border: `1px solid ${C.accent}`, fontSize: 13, color: C.accentDark, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <span style={{ flex: "1 1 320px", lineHeight: 1.5 }}>
+        <strong>🔗 You're viewing a shared evaluation{shared.toolName ? ` of ${shared.toolName}` : ""}.</strong>{" "}
+        Changes here aren't saved, and your own evaluation in this browser is untouched.
+      </span>
+      <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" onClick={onKeep} style={{ ...btn, background: C.accent, color: C.white, fontWeight: 700 }}>Keep as my evaluation</button>
+        <button type="button" onClick={onBack} style={{ ...btn, background: C.white, color: C.accentDark }}>Back to my own</button>
+      </span>
     </div>
   );
 }

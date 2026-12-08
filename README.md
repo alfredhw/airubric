@@ -31,6 +31,7 @@ src/
   scoring.js            # Pure scoring math with weight multipliers
   storage.js            # localStorage persistence
   exporters.js          # JSON + Markdown export
+  share.js              # Share links: evaluation packed into the URL fragment (#eval=…)
   components/
     primitives.jsx      # Shared UI primitives (Card, Pill, ScoreBar, etc.)
   panels/
