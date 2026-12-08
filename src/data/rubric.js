@@ -1,7 +1,7 @@
 // Static rubric data. Keep this file UI-free so it can be swapped out, versioned,
 // or imported by an alternate renderer (e.g. a static HTML export or a script).
 
-export const RUBRIC_VERSION = "2026-09";
+export const RUBRIC_VERSION = "2026-12";
 
 // The search-spectrum cards name specific products. Vendors change architecture
 // without notice, so the UI stamps these examples with the date they were reported.
@@ -104,6 +104,14 @@ export const LAYERS = [
         why: "Features designed to impress buyers often conflict with what users and students actually need.",
         where: "The product roadmap or changelog. Notice which features get the marketing spotlight versus which ones a working researcher would touch daily.",
         ask: "Which features see the most use? Which are scheduled for deprecation? Can institutions turn features off?" },
+      { id: "w5", text: "Can you permalink or share a search, answer, or session?", options: ["Permanent shareable links", "Links expire or need a login", "Save only / no sharing"], weights: [3, 1, 0],
+        why: "If you need to cite a result, turn it in, or acknowledge AI use, you need a stable link someone else can open. Many chat-style tools lose sessions, or produce links that expire or only work for the account that made them.",
+        where: "Look for 'Share', 'Copy link', or 'Export conversation' on a result. Open the link in a private browser window while logged out, and try it again a week later.",
+        ask: "Can users create a permanent link to a search, answer, or conversation? Do those links expire, and does the person opening them need an account?" },
+      { id: "w6", text: "Can a search persist and update as new work is published?", options: ["Saved searches with alerts", "Saved, but no updates", "No — every search starts over"], weights: [3, 1, 0],
+        why: "Research questions outlive a single session. Saved searches that rerun and flag new articles turn a one-time answer into ongoing awareness, the job database alerts have done for decades. Increasingly common in AI tools, but far from universal.",
+        where: "Look for 'Save search', 'Alerts', 'Follow', 'Monitor', or 'Notify me'. Check whether the AI-generated answer is refreshed too, or only the list of results.",
+        ask: "Can users save a search and be notified when new matching work appears? Does the AI summary update as well, or only the result list? How often does it rerun?" },
     ],
   },
 ];
@@ -155,7 +163,7 @@ export const DUE_DILIGENCE = [
 ];
 
 export const CHECKLIST_STATUSES = [
-  { id: "ok", label: "Looks fine", tone: "green" },
+  { id: "ok", label: "No concerns", tone: "green" },
   { id: "concern", label: "Concern", tone: "warning" },
   { id: "ask", label: "Need to ask", tone: "gray" },
 ];
@@ -184,7 +192,7 @@ export const SCENARIOS = [
       "The 'horseless carriage' problem: tools that just convert your query to Boolean keywords and call it 'AI search' — the AI is doing the easy part while the hard part (ranking) stays decades old",
       "Vendor tools that silo you into their ecosystem (e.g., Scopus results only in Elsevier tools)",
     ],
-    keyQuestions: ["s2", "s4", "s5", "m3", "m4", "w2"],
+    keyQuestions: ["s2", "s4", "s5", "m3", "m4", "w2", "w6"],
   },
   {
     id: "grad", label: "Graduate Student", icon: "📖",
@@ -193,6 +201,7 @@ export const SCENARIOS = [
     tips: [
       "You need breadth — a tool that surfaces adjacent or interdisciplinary work is especially valuable. Semantic search excels here.",
       "Citation chaining (finding what cites a paper, and what it cites) is critical for lit reviews.",
+      "A lit review goes stale the day you finish it. Saved searches that alert you to new work keep it current through your defense.",
       "Wrapper features like concept mapping, tagging, and organization can accelerate your work.",
       "Be skeptical of AI-generated 'literature reviews' — use them for orientation, not as finished products.",
       "Learning to build your own tools (MCP servers, custom prompts) pays off long-term.",
@@ -202,7 +211,7 @@ export const SCENARIOS = [
       "Poor citation export that creates cleanup work in your reference manager",
       "Features designed to impress rather than to support deep, sustained engagement with sources",
     ],
-    keyQuestions: ["s2", "s3", "s5", "w1", "w2", "w3"],
+    keyQuestions: ["s2", "s3", "s5", "w1", "w2", "w3", "w6"],
   },
   {
     id: "undergrad", label: "Undergraduate", icon: "🎒",
@@ -212,6 +221,7 @@ export const SCENARIOS = [
       "The wrapper's usability matters most — can you figure it out quickly and get results?",
       "Look for tools that explain why a source is relevant, not just that it exists.",
       "Summaries can help you decide what to read, but you still need to read the actual articles.",
+      "If you have to cite or acknowledge AI use in an assignment, pick a tool that gives you a link to your search or conversation you can hand in.",
       "Be cautious of tools that do too much — you're here to learn the research process.",
       "Your library likely provides access to tools; ask a librarian before paying for subscriptions.",
     ],
@@ -220,7 +230,7 @@ export const SCENARIOS = [
       "Hallucinated citations — always verify that a paper actually exists before citing it",
       "Paywalled features that your institution may already provide through another route",
     ],
-    keyQuestions: ["w1", "w3", "w4", "m1", "s1"],
+    keyQuestions: ["w1", "w3", "w4", "w5", "m1", "s1"],
   },
   {
     id: "instructor", label: "Instructor", icon: "👩‍🏫",
@@ -230,6 +240,7 @@ export const SCENARIOS = [
       "Start with learning outcomes: does this tool support or shortcut what you want students to learn?",
       "Free tier availability matters — students shouldn't need to pay for a required tool.",
       "Transparency is key: can students see what sources the tool used and how it reached conclusions?",
+      "If you ask students to acknowledge AI use, check that the tool can produce a shareable link or export of the session. Otherwise they have nothing to cite or submit.",
       "Consider whether the tool teaches transferable skills or locks students into one vendor's ecosystem.",
       "Teaching students to build tools (even simple ones) may be more valuable than teaching them to use one.",
     ],
@@ -239,7 +250,7 @@ export const SCENARIOS = [
       "Vendor marketing that conflates 'engagement' with 'learning'",
       "Data privacy issues — does the tool retain student queries or uploaded documents?",
     ],
-    keyQuestions: ["w4", "w3", "s1", "m1", "w1"],
+    keyQuestions: ["w4", "w3", "w5", "s1", "m1", "w1"],
   },
   {
     id: "librarian", label: "Librarian", icon: "📋",
@@ -259,7 +270,7 @@ export const SCENARIOS = [
       "Startups that may not survive long enough to justify institutional investment",
       "Perverse incentives: publishers building AI tools that keep users in their silo",
     ],
-    keyQuestions: ["s1", "s2", "s4", "s5", "m1", "m2", "w2", "w3"],
+    keyQuestions: ["s1", "s2", "s4", "s5", "m1", "m2", "w2", "w3", "w5", "w6"],
   },
 ];
 
